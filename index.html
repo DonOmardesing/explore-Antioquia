@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#06080d">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self'; form-action 'self' https://wa.me; upgrade-insecure-requests">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GO/PLUS">
@@ -271,7 +273,7 @@ html,body{background:#000!important;color:#fff!important}
   <div class="modal-box">
     <div class="section-title">PANEL ADMINISTRADOR</div>
     <label class="lbl">Clave privada de administrador</label>
-    <input class="inp" type="password" id="pass" maxlength="5" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Ingresa tu clave" onkeydown="if(event.key==='Enter')login()">
+    <input class="inp" type="password" id="pass" maxlength="64" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Ingresa tu clave" onkeydown="if(event.key==='Enter')login()">
     <div id="passError" style="display:none;color:#ff5555;font-size:12px;margin-top:7px">Contraseña incorrecta</div>
     <button class="btn-main" onclick="login()">Entrar</button>
     <button class="btn-main" style="background:transparent;color:#fff;border:1px solid #555;box-shadow:none" onclick="closePass()">Cancelar</button>
@@ -336,6 +338,10 @@ html,body{background:#000!important;color:#fff!important}
       <div><label class="lbl booking-label" data-key="priceLbl">Precio</label><input class="inp" id="price" readonly value="$45.000 COP"></div>
     </div>
     <label class="lbl booking-label" data-key="notesLbl">Observaciones</label><div id="luggageNotice" style="color:#1adb7a;font-size:13px;line-height:1.45;margin:4px 0 9px">Servicio solo para usuarios con equipaje de mano.</div><textarea class="inp" id="notes" rows="3" maxlength="300" placeholder="Equipaje, instrucciones especiales, etc."></textarea>
+    <div class="privacy-consent" style="display:flex;gap:10px;align-items:flex-start;margin:12px 0;color:#c9d5e8;font-size:12px;line-height:1.45">
+      <input id="bookingPrivacyConsent" type="checkbox" style="width:19px;height:19px;min-width:19px;margin-top:1px;accent-color:#00d4ff">
+      <label for="bookingPrivacyConsent" id="bookingPrivacyText">Autorizo a GO/PLUS a usar mis datos de contacto y del recorrido únicamente para atender esta solicitud, coordinar el servicio y comunicarse conmigo por WhatsApp. Puedo solicitar consulta, actualización o supresión de mis datos por ese mismo medio. Ley 1581 de 2012.</label>
+    </div>
     <button class="btn-main" onclick="createBooking()" id="confirmBookingBtn" data-i18n="confirmBooking">CONFIRMAR RESERVA POR WHATSAPP</button>
   </div>
 </div>
@@ -361,6 +367,7 @@ html,body{background:#000!important;color:#fff!important}
   <div id="reviewList"></div>
   <label class="lbl" id="reviewNameLbl">Tu nombre</label><input class="inp" id="reviewName">
   <label class="lbl" id="reviewTextLbl">Tu reseña</label><textarea class="inp" id="reviewText" rows="3" maxlength="300"></textarea>
+  <div style="display:flex;gap:10px;align-items:flex-start;margin:10px 0;color:#c9d5e8;font-size:12px;line-height:1.45"><input id="reviewPrivacyConsent" type="checkbox" style="width:19px;height:19px;min-width:19px;margin-top:1px;accent-color:#00d4ff"><label for="reviewPrivacyConsent" id="reviewPrivacyText">Autorizo el uso de mi nombre y reseña para revisar mi comentario y, si lo apruebo expresamente, publicarlo.</label></div>
   <button class="btn-main" onclick="sendReview()" id="sendReviewBtn" data-i18n="sendReviewBtn">ENVIAR RESEÑA</button>
 </div>
 
@@ -445,7 +452,7 @@ if(isOpen){arrow.style.transform="translateY(-50%) rotate(180deg)";showBackMenu(
 function openGeneralWhatsApp(e){
 e.preventDefault();
 const msg=currentLang==="en"?"Hello Don Omar. I would like to request a trip and clarify a few details before booking. Could you help me?":"Hola Don Omar. Quiero solicitar un viaje y necesito aclarar algunos detalles antes de reservar. ¿Podría ayudarme?";
-window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank");
+window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer");
 }
 function openBooking(type){document.getElementById("bookingCard").style.display="block";const b=document.getElementById("bookingBody");showBackMenu();if(!b.classList.contains("open"))toggleBooking();document.getElementById("service").value="oriente";serviceChanged();document.getElementById("bookingCard").scrollIntoView({behavior:"smooth",block:"start"})}
 function serviceChanged(){
@@ -466,17 +473,24 @@ function updateTotal(){serviceChanged()}
 function clearFieldError(el){if(!el)return;el.classList.remove("field-error");el.removeAttribute("aria-invalid");const label=el.closest("div")?.querySelector(".booking-label")||el.previousElementSibling;if(label&&label.classList.contains("booking-label"))label.classList.remove("field-error-label");const msg=el.parentElement?.querySelector(".field-error-msg");if(msg)msg.remove()}
 function markFieldError(id){const el=document.getElementById(id);if(!el)return;el.classList.add("field-error");el.setAttribute("aria-invalid","true");const label=el.closest("div")?.querySelector(".booking-label")||el.previousElementSibling;if(label&&label.classList.contains("booking-label"))label.classList.add("field-error-label");if(!el.parentElement.querySelector(".field-error-msg")){const m=document.createElement("div");m.className="field-error-msg";m.textContent=currentLang==="en"?"Required field":"Campo obligatorio";el.parentElement.appendChild(m)}}
 function validateBookingFields(){["name","phone","pickup","destination","date","time"].forEach(id=>clearFieldError(document.getElementById(id)));const required=["name","phone","pickup","destination","date","time"];const missing=required.filter(id=>!document.getElementById(id).value.trim());missing.forEach(markFieldError);if(missing.length){const first=document.getElementById(missing[0]);alert(currentLang==="en"?"Please complete the fields marked in red.":"Completa los campos marcados en rojo.");first?.scrollIntoView({behavior:"smooth",block:"center"});first?.focus();return false}return true}
-async function createBooking(){
+function createBooking(){
  const name=document.getElementById("name").value.trim(),phone=document.getElementById("phone").value.trim(),service=document.getElementById("service").value,pickup=document.getElementById("pickup").value.trim(),dest=document.getElementById("destination").value.trim(),date=document.getElementById("date").value,time=document.getElementById("time").value,passengers=document.getElementById("passengers").value,notes=document.getElementById("notes").value.trim(),price=document.getElementById("price").value;
  if(!validateBookingFields())return;
- if(phone.replace(/\D/g,"").length<7){alert(currentLang==="en"?"Enter a valid phone number.":"Ingresa un teléfono válido.");return}
+ const digits=phone.replace(/\D/g,"");
+ if(digits.length<7||digits.length>15){alert(currentLang==="en"?"Enter a valid phone number (7 to 15 digits).":"Ingresa un teléfono válido (entre 7 y 15 dígitos).");return}
  if(date<document.getElementById("date").min){alert(currentLang==="en"?"The date cannot be earlier than today.":"La fecha no puede ser anterior a hoy.");return}
+ if(!document.getElementById("bookingPrivacyConsent").checked){alert(currentLang==="en"?"Please authorize the use of your data to continue.":"Debes autorizar el tratamiento de datos para continuar.");document.getElementById("bookingPrivacyConsent").focus();return}
  const id="GOP-"+Date.now().toString().slice(-6);
- // Los datos de la solicitud se envían directamente a WhatsApp; no se guardan en el navegador.
- const svc=currentLang==="en"?(service==="oriente"?"Trips in the Oriente":"Trips to Medellín"):(service==="oriente"?"Viajes en el Oriente":"Viajes a Medellín"); const msg=currentLang==="en"?`🚖 *GO/PLUS*%0A*NEW BOOKING REQUEST*%0A%0A🔖 *Booking:* ${id}%0A👤 *Client:* ${name}%0A📞 *Phone:* ${phone}%0A%0A🚗 *Service:* ${svc}%0A📍 *Pickup:* ${pickup}%0A🏁 *Destination:* ${dest}%0A📅 *Date:* ${date}%0A⏰ *Time:* ${time}%0A👥 *Passengers:* ${passengers}%0A💰 *Price:* ${price}%0A📝 *Notes:* ${notes||"None"}%0A%0A🟡 *Status:* PENDING`:`🚖 *GO/PLUS*%0A*NUEVA SOLICITUD DE RESERVA*%0A%0A🔖 *Reserva:* ${id}%0A👤 *Cliente:* ${name}%0A📞 *Teléfono:* ${phone}%0A%0A🚗 *Servicio:* ${svc}%0A📍 *Recogida:* ${pickup}%0A🏁 *Destino:* ${dest}%0A📅 *Fecha:* ${date}%0A⏰ *Hora:* ${time}%0A👥 *Pasajeros:* ${passengers}%0A⏱ *Duración:* ${dur}%0A💰 *Precio:* ${price}%0A📝 *Observaciones:* ${notes||"Ninguna"}%0A%0A🟡 *Estado:* PENDIENTE`;
- window.open("https://wa.me/"+WA+"?text="+msg,"_blank");
- const ok=document.getElementById("bookingOk");ok.innerHTML=currentLang==="en"?"✅ Booking <strong>"+id+"</strong> created. We will contact you via WhatsApp.":"✅ Reserva <strong>"+id+"</strong> creada. Te contactaremos por WhatsApp.";ok.style.display="block";
- ["name","phone","pickup","destination","date","notes"].forEach(x=>document.getElementById(x).value="");document.getElementById("passengers").value="1";document.getElementById("service").value="oriente";serviceChanged();
+ const svc=currentLang==="en"?(service==="oriente"?"Trips in the Oriente":"Trips to Medellín"):(service==="oriente"?"Viajes en el Oriente":"Viajes a Medellín");
+ const msg=currentLang==="en"?
+`GO/PLUS — NEW BOOKING REQUEST\nBooking: ${id}\nClient: ${name}\nPhone: ${phone}\nService: ${svc}\nPickup: ${pickup}\nDestination: ${dest}\nDate: ${date}\nTime: ${time}\nPassengers: ${passengers}\nPrice: ${price}\nNotes: ${notes||"None"}\nStatus: PENDING`:
+`GO/PLUS — NUEVA SOLICITUD DE RESERVA\nReserva: ${id}\nCliente: ${name}\nTeléfono: ${phone}\nServicio: ${svc}\nRecogida: ${pickup}\nDestino: ${dest}\nFecha: ${date}\nHora: ${time}\nPasajeros: ${passengers}\nPrecio: ${price}\nObservaciones: ${notes||"Ninguna"}\nEstado: PENDIENTE`;
+ const url="https://wa.me/"+WA+"?text="+encodeURIComponent(msg);
+ const opened=window.open(url,"_blank");
+ if(!opened){alert(currentLang==="en"?"Allow pop-ups to open WhatsApp, or use the WhatsApp button below.":"Permite las ventanas emergentes para abrir WhatsApp o utiliza el botón de WhatsApp.");return}
+ try{opened.opener=null}catch(e){}
+ const ok=document.getElementById("bookingOk");ok.textContent=currentLang==="en"?"Request prepared. Send the message in WhatsApp to complete it.":"Solicitud preparada. Envía el mensaje en WhatsApp para finalizarla.";ok.style.display="block";
+ ["name","phone","pickup","destination","date","notes"].forEach(x=>document.getElementById(x).value="");document.getElementById("passengers").value="1";document.getElementById("service").value="oriente";document.getElementById("bookingPrivacyConsent").checked=false;serviceChanged();
 }
 function toggleSection(s){["gallery","reviews"].forEach(x=>document.getElementById(x+"Section").style.display=x===s&&document.getElementById(x+"Section").style.display!=="block"?"block":"none"); const open=["gallery","reviews"].some(x=>document.getElementById(x+"Section").style.display==="block"); if(open)showBackMenu(); else hideBackIfAtMenu()}
 function renderGallery(){
@@ -491,8 +505,12 @@ function renderReviews(){
 function sendReview(){
  const n=document.getElementById("reviewName").value.trim(),t=document.getElementById("reviewText").value.trim();
  if(!n||!t){alert(currentLang==="en"?"Please complete your name and review.":"Escribe tu nombre y tu reseña.");return}
- const msg=currentLang==="en"?`GO/PLUS REVIEW SUBMISSION\nName: ${n}\nReview: ${t}\n\nPlease review this message for publication.`:`NUEVA RESEÑA GO/PLUS\nNombre: ${n}\nReseña: ${t}\n\nPendiente de revisión y autorización para publicar.`;
- window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank");
+ if(!document.getElementById("reviewPrivacyConsent").checked){alert(currentLang==="en"?"Please authorize the use of your name and review.":"Debes autorizar el uso de tu nombre y reseña.");return}
+ const msg=currentLang==="en"?`GO/PLUS REVIEW SUBMISSION\nName: ${n}\nReview: ${t}\n\nPending review. Do not publish without separate approval.`:`NUEVA RESEÑA GO/PLUS\nNombre: ${n}\nReseña: ${t}\n\nPendiente de revisión. No publicar sin autorización adicional.`;
+ const opened=window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank");
+ if(!opened){alert(currentLang==="en"?"Allow pop-ups to open WhatsApp.":"Permite las ventanas emergentes para abrir WhatsApp.");return}
+ try{opened.opener=null}catch(e){}
+ document.getElementById("reviewPrivacyConsent").checked=false;
 }
 function setLang(lang,btn){
  currentLang=lang;
@@ -502,6 +520,8 @@ function setLang(lang,btn){
  if(btn)btn.classList.add("active");
  const serviceSelect=document.getElementById("service");if(serviceSelect){serviceSelect.options[0].text=lang==="en"?"🚖 Trips in the Oriente — $45,000 COP per hour":"🚖 Viajes en el Oriente — $45.000 COP por hora";serviceSelect.options[1].text=lang==="en"?"🚘 Trips to Medellín — fare agreed in advance":"🚘 Viajes a Medellín — tarifa pactada antes de realizar el viaje";}
  const luggageNotice=document.getElementById("luggageNotice");if(luggageNotice)luggageNotice.textContent=lang==="en"?"Service only for passengers with hand luggage.":"Servicio solo para usuarios con equipaje de mano.";
+ const bookingPrivacyText=document.getElementById("bookingPrivacyText");if(bookingPrivacyText)bookingPrivacyText.textContent=lang==="en"?"I authorize GO/PLUS to use my contact and trip details only to handle this request, coordinate the service and contact me through WhatsApp. I may request access, correction or deletion through the same channel. Colombian Law 1581 of 2012.":"Autorizo a GO/PLUS a usar mis datos de contacto y del recorrido únicamente para atender esta solicitud, coordinar el servicio y comunicarse conmigo por WhatsApp. Puedo solicitar consulta, actualización o supresión de mis datos por ese mismo medio. Ley 1581 de 2012.";
+ const reviewPrivacyText=document.getElementById("reviewPrivacyText");if(reviewPrivacyText)reviewPrivacyText.textContent=lang==="en"?"I authorize the use of my name and review to assess my comment and, only with my separate approval, publish it.":"Autorizo el uso de mi nombre y reseña para revisar mi comentario y, si lo apruebo expresamente, publicarlo.";
  const t=lang==="en"?{
   localTitle:"WELCOME",localClick:"CLICK HERE",localIntro:"Private hourly service in Eastern Antioquia.",
   localList:["👴 We transport and accompany seniors.","🏥 Medical appointments and exams.","💊 Medication pickup or transportation.","🛍️ Errands, shopping and personal transportation.","🚗 Private hourly service in the Oriente."],medellinTitle:"TRIPS TO MEDELLÍN",medellinDesc:"Transportation to Medellín for medical or personal errands, including waiting time and return trip.",medellinRate:"The fare is agreed upon before the trip.",localReserveBtn:"BOOK THIS SERVICE",localPrice:"$45,000 COP / HOUR — ORIENTE ONLY",
@@ -539,22 +559,41 @@ function setLang(lang,btn){
 }
 
 
-const GOPLUS_ADMIN_PIN="31416";
-const PRIVATE_BLOCKS_KEY="goplus_private_blocks_v1";
-let privateBlocks=readStore(PRIVATE_BLOCKS_KEY,[]);
-if(!Array.isArray(privateBlocks))privateBlocks=[];
-function savePrivateBlocks(){
- try{localStorage.setItem(PRIVATE_BLOCKS_KEY,JSON.stringify(privateBlocks));return true}
- catch(e){alert("No se pudieron guardar los bloqueos en este navegador. Revisa el almacenamiento del teléfono.");return false}
-}
+// Acceso reforzado del panel local. La autenticación del navegador NO sustituye un servidor.
+const GOPLUS_PIN_SALT="TPCCVadYeDjyaJWM5f/AMg==";
+const GOPLUS_PIN_HASH="ftVHSkFe9ojp/gcVaQtwHqXtjb3XweiZ8bxVFkp8bjk=";
+const GOPLUS_PIN_ITERATIONS=310000;
+const GOPLUS_LOCK_KEY="goplus_admin_lock_v2";
+let adminIdleTimer=null;
+let adminAuthenticated=false;
 function openPass(){document.getElementById("passModal").style.display="flex";document.getElementById("pass").value="";document.getElementById("passError").style.display="none";document.getElementById("pass").focus()}
 function closePass(){document.getElementById("passModal").style.display="none"}
-function login(){
- const pin=document.getElementById("pass").value;
- if(pin!==GOPLUS_ADMIN_PIN){document.getElementById("passError").textContent="Clave incorrecta. Intenta nuevamente.";document.getElementById("passError").style.display="block";document.getElementById("pass").value="";return}
- closePass();document.getElementById("home").style.display="none";document.getElementById("admin").style.display="block";renderPrivateAgenda();
+function bytesFromB64(v){return Uint8Array.from(atob(v),c=>c.charCodeAt(0))}
+async function verifyAdminPin(pin){
+ if(!window.crypto||!crypto.subtle||!window.isSecureContext)throw new Error("SECURE_CONTEXT_REQUIRED");
+ const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
+ const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:bytesFromB64(GOPLUS_PIN_SALT),iterations:GOPLUS_PIN_ITERATIONS,hash:"SHA-256"},material,256);
+ const got=new Uint8Array(bits),expected=bytesFromB64(GOPLUS_PIN_HASH);
+ return got.length===expected.length&&got.every((v,i)=>v===expected[i]);
 }
-function logout(){document.getElementById("admin").style.display="none";document.getElementById("home").style.display="block";}
+function getAdminLock(){try{return JSON.parse(localStorage.getItem(GOPLUS_LOCK_KEY)||"{}")}catch(e){return {count:0,until:0}}}
+function setAdminLock(v){try{localStorage.setItem(GOPLUS_LOCK_KEY,JSON.stringify(v))}catch(e){}}
+async function login(){
+ const field=document.getElementById("pass"),error=document.getElementById("passError"),pin=field.value;
+ const lock=getAdminLock(),now=Date.now();
+ if(lock.until>now){error.textContent="Demasiados intentos. Intenta nuevamente más tarde.";error.style.display="block";return}
+ if(!pin){error.textContent="Ingresa tu clave.";error.style.display="block";return}
+ try{
+  const valid=await verifyAdminPin(pin);
+  field.value="";
+  if(!valid){const count=(lock.count||0)+1;setAdminLock({count:count>=5?0:count,until:count>=5?now+15*60*1000:0});error.textContent=count>=5?"Acceso bloqueado durante 15 minutos.":"Clave incorrecta. Intenta nuevamente.";error.style.display="block";return}
+  setAdminLock({count:0,until:0});adminAuthenticated=true;closePass();document.getElementById("home").style.display="none";document.getElementById("admin").style.display="block";renderPrivateAgenda();armAdminIdleLock();
+ }catch(e){field.value="";error.textContent="El panel requiere una conexión HTTPS y un navegador compatible.";error.style.display="block"}
+}
+function armAdminIdleLock(){clearTimeout(adminIdleTimer);adminIdleTimer=setTimeout(logout,10*60*1000)}
+["pointerdown","keydown","touchstart"].forEach(evt=>document.addEventListener(evt,()=>{if(adminAuthenticated)armAdminIdleLock()},{passive:true}));
+function logout(){clearTimeout(adminIdleTimer);adminAuthenticated=false;document.getElementById("admin").style.display="none";document.getElementById("home").style.display="block";document.getElementById("pass").value="";}
+
 function renderPrivateAgenda(){
  const c=document.getElementById("adminContent");
  const today=new Date();today.setMinutes(today.getMinutes()-today.getTimezoneOffset());
@@ -583,14 +622,14 @@ function removePrivateBlock(index){
  privateBlocks.splice(index,1);if(savePrivateBlocks())renderPrivateAgenda();
 }
 
-function stateBooking(){} function deleteBooking(){} function approveReview(){} function deleteReview(){}
+// Las funciones de reservas/clientes/reseñas no están implementadas en esta versión; no se exponen como si funcionaran.
 
 ["name","phone","pickup","destination","date","time"].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener(e.tagName==="SELECT"?"change":"input",()=>{if(e.value.trim())clearFieldError(e)})});
 document.getElementById("adminTrigger").addEventListener("dblclick",openPass);
 let taps=0,timer;document.getElementById("adminTrigger").addEventListener("click",()=>{taps++;clearTimeout(timer);timer=setTimeout(()=>taps=0,2200);if(taps>=3){taps=0;openPass()}});
 fillTimes();minDate();renderGallery();renderReviews();serviceChanged();updateTotal();
 
-const savedLang=localStorage.getItem("dor_lang");if(savedLang==="en")setLang("en",document.querySelectorAll(".lang-btn")[1]);
+let savedLang="es";try{savedLang=localStorage.getItem("dor_lang")||"es"}catch(e){}if(savedLang==="en")setLang("en",document.querySelectorAll(".lang-btn")[1]);
 </script>
 
 <script>
@@ -620,7 +659,7 @@ if(goPlusInstallBtn){goPlusInstallBtn.addEventListener('click',async()=>{
  }
  });}
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('No se pudo activar el modo de acceso guardado:',err)));
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(err=>console.warn('No se pudo activar el modo de acceso guardado:',err)));
 }
 </script>
 </body>
